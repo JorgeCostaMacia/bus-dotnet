@@ -4,7 +4,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.Bus.svg)](https://www.nuget.org/packages/JorgeCostaMacia.Bus/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.Bus.svg)](https://www.nuget.org/packages/JorgeCostaMacia.Bus/)
-[![Build](https://github.com/JorgeCostaMacia/bus-dotnet/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/bus-dotnet/actions/workflows/main.yml)
+[![Build](https://github.com/JorgeCostaMacia/bus-dotnet/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/bus-dotnet/actions/workflows/release.yml)
 [![License](https://img.shields.io/github/license/JorgeCostaMacia/bus-dotnet.svg)](https://github.com/JorgeCostaMacia/bus-dotnet/blob/main/LICENSE.txt)
 
 ---
