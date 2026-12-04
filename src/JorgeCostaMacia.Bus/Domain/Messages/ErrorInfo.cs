@@ -5,8 +5,8 @@ using System.Text.Json;
 namespace JorgeCostaMacia.Bus.Domain.Messages;
 
 /// <summary>
-/// A serializable, recursive model of a failure — the exception's type, message, source and stack
-/// trace, plus its inner exception as another <see cref="ErrorInfo"/>, so the whole cause chain is
+/// A serializable, recursive model of a failure — the exception's type, message, source, stack trace
+/// and attached data, plus its inner exception as another <see cref="ErrorInfo"/>, so the whole cause chain is
 /// captured (a raw <see cref="Exception"/> does not serialize cleanly). Carried by an
 /// <see cref="IErrorMessage"/> so tooling can read <b>and</b> query a parked failure — filter by the
 /// inner cause's type, not just read a flattened string.
