@@ -35,7 +35,7 @@ Ordering is a non-concern by design: transports partition freely, and each consu
 
 ## Requirements
 
-The **.NET 10** SDK.
+The **.NET 10** or **.NET 11** SDK.
 
 ## About
 
