@@ -7,7 +7,7 @@ Every released version, newest first. Each entry starts with what a consumer of 
 
 ### Added
 
-* target .NET 11 as well as .NET 10, and move to main with release-please ([#2](https://github.com/JorgeCostaMacia/bus-dotnet/issues/2)) ([3edcb23](https://github.com/JorgeCostaMacia/bus-dotnet/commit/3edcb23db7b8e165c430c8d424006e1335ea035c))
+* target .NET 11 as well as .NET 10 ([#2](https://github.com/JorgeCostaMacia/bus-dotnet/issues/2)) ([3edcb23](https://github.com/JorgeCostaMacia/bus-dotnet/commit/3edcb23db7b8e165c430c8d424006e1335ea035c))
 
 ## 4.5.0
 
