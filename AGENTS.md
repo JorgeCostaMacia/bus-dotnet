@@ -15,8 +15,9 @@ Every `feat` and every breaking change starts with an OpenSpec change (`/create-
 
 ```
 JorgeCostaMacia.Bus            this repo: transport- AND pattern-agnostic vocabulary — IMessage / ITracedMessage /
-│                              IFilteredMessage, ITransport, IContext + envelope facets, ISenderBus<T> /
-│                              IPublisherBus<T>, IHandler (NO requester / request-response, NO ICommand/IEvent)
+│                              IFilteredMessage, IErrorMessage + ErrorInfo, ITransport, IContext + envelope facets,
+│                              ISenderBus<T> / IPublisherBus<T>, IHandler (NO requester / request-response, NO
+│                              ICommand/IEvent)
 ├─ Bus.Kafka                  bus-kafka-dotnet: own implementation on Confluent.Kafka
 └─ Bus.RabbitMQ               bus-rabbitmq-dotnet: own implementation on the official RabbitMQ.Client (NOT MassTransit)
 ```
