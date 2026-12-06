@@ -2,6 +2,17 @@
 
 Every released version, newest first. Each entry starts with what a consumer of this package has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 4.5.2, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [5.0.0](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v4.6.1...v5.0.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* `ErrorInfo.Type` of a generic exception no longer carries assembly details; each `ErrorInfo.Data` value is a `JsonElement` written with the Web options (or its text) in place of the original object. Check queries on the `type` of parked errors and code that reads `Data` in memory.
+
+### Fixed
+
+* ErrorInfo data, keys and type names found in the 4.6.1 review ([#6](https://github.com/JorgeCostaMacia/bus-dotnet/issues/6)) ([957540a](https://github.com/JorgeCostaMacia/bus-dotnet/commit/957540acde9a7075b4850af9b6d576331f758616))
+
 ## [4.6.1](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v4.6.0...v4.6.1) (2026-12-04)
 
 
