@@ -49,8 +49,8 @@ public sealed class ErrorInfoTests
 
         ErrorInfo error = ErrorInfo.Create(exception);
 
-        Assert.Equal("42", error.Data["order"]);
-        Assert.Equal("seven", error.Data["7"]);   // non-string keys travel as their ToString
+        Assert.Equal("42", Json(error.Data["order"]).GetString());
+        Assert.Equal("seven", Json(error.Data["7"]).GetString());   // non-string keys travel as their ToString
         Assert.Null(error.Data["nothing"]);
         Assert.Equal(3, error.Data.Count);
     }
@@ -72,7 +72,7 @@ public sealed class ErrorInfoTests
 
         Assert.IsType<string>(error.Data["cyclic"]);
         Assert.Equal(typeof(InvalidOperationException).ToString(), error.Data["type"]);
-        Assert.Equal(42, error.Data["order"]);   // serializable values keep their type
+        Assert.Equal(42, Json(error.Data["order"]).GetInt32());   // serializable values keep their JSON shape
     }
 
     [Fact]
@@ -121,8 +121,108 @@ public sealed class ErrorInfoTests
 
         ErrorInfo error = ErrorInfo.Create(exception);
 
-        Assert.Equal("string-seven", error.Data["7"]);
+        Assert.Equal("string-seven", Json(error.Data["7"]).GetString());
         Assert.Single(error.Data);
+    }
+
+    [Fact]
+    public void Create_ADataValueThatTheWebOptionsCannotWrite_TravelsAsTextAndTheErrorStillSerializes()
+    {
+        // Name and name collide in camelCase: the default options write the value, the Web options of the
+        // transports do not. The value must degrade to text, so the parked error still serializes.
+        InvalidOperationException exception = new InvalidOperationException("boom");
+        exception.Data["payload"] = new CamelCaseCollision { Name = "a", name = "b" };
+
+        ErrorInfo error = ErrorInfo.Create(exception);
+
+        Assert.IsType<string>(error.Data["payload"]);
+        Assert.Contains(
+            "\"boom\"",
+            JsonSerializer.Serialize(error, new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Create_ADataValueChangedLater_KeepsTheValueOfTheFailure()
+    {
+        List<int> ids = new List<int> { 1 };
+        InvalidOperationException exception = new InvalidOperationException("boom");
+        exception.Data["ids"] = ids;
+
+        ErrorInfo error = ErrorInfo.Create(exception);
+        ids.Add(2);
+
+        Assert.Equal("[1]", Json(error.Data["ids"]).GetRawText());
+    }
+
+    [Fact]
+    public void Create_ADataObject_IsWrittenWithTheWebOptions()
+    {
+        InvalidOperationException exception = new InvalidOperationException("boom");
+        exception.Data["order"] = new OrderData("A-1", 3);
+
+        ErrorInfo error = ErrorInfo.Create(exception);
+
+        Assert.Equal("{\"number\":\"A-1\",\"lines\":3}", Json(error.Data["order"]).GetRawText());
+    }
+
+    [Fact]
+    public void Create_ADataKeyWithNoText_UsesTheEmptyKey()
+    {
+        InvalidOperationException exception = new InvalidOperationException("boom");
+        exception.Data[new KeyWithNoText()] = "x";
+
+        ErrorInfo error = ErrorInfo.Create(exception);
+
+        Assert.Equal("x", Json(error.Data[string.Empty]).GetString());
+    }
+
+    [Fact]
+    public void Create_AGenericException_NamesItsArgumentsWithoutTheirAssembly()
+        => Assert.Equal(
+            "JorgeCostaMacia.Bus.Tests.Domain.Messages.GenericFailure`1[System.Int32]",
+            ErrorInfo.Create(new GenericFailure<int>()).Type);
+
+    [Fact]
+    public void Create_ANestedException_KeepsItsDeclaringType()
+        => Assert.Equal(
+            "JorgeCostaMacia.Bus.Tests.Domain.Messages.ErrorInfoTests+NestedFailure",
+            ErrorInfo.Create(new NestedFailure()).Type);
+
+    [Fact]
+    public void JsonRoundTrip_WithData_KeepsTheValues()
+    {
+        InvalidOperationException exception = new InvalidOperationException("boom");
+        exception.Data["TableName"] = "Orders";
+        exception.Data["order"] = new OrderData("A-1", 3);
+        JsonSerializerOptions options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+        ErrorInfo roundTripped = JsonSerializer.Deserialize<ErrorInfo>(
+            JsonSerializer.Serialize(ErrorInfo.Create(exception), options),
+            options)!;
+
+        Assert.Equal("Orders", Json(roundTripped.Data["TableName"]).GetString());
+        Assert.Equal("A-1", Json(roundTripped.Data["order"]).GetProperty("number").GetString());
+    }
+
+    private static JsonElement Json(object? value) => Assert.IsType<JsonElement>(value);
+
+    private sealed class NestedFailure : Exception;
+
+    private sealed record OrderData(string Number, int Lines);
+
+    private sealed class KeyWithNoText
+    {
+        public override string? ToString() => null;
+    }
+
+    private sealed class CamelCaseCollision
+    {
+        public string Name { get; set; } = string.Empty;
+
+#pragma warning disable IDE1006 // the lower-case twin is the point of the test
+        public string name { get; set; } = string.Empty;
+#pragma warning restore IDE1006
     }
 
     private static Exception Throw(Exception exception)
@@ -137,3 +237,7 @@ public sealed class ErrorInfoTests
         }
     }
 }
+
+#pragma warning disable CA1032 // a test exception needs no standard constructors
+public sealed class GenericFailure<T> : Exception;
+#pragma warning restore CA1032
