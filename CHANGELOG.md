@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what a consumer of this package has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 4.5.2, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [5.1.0](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v5.0.0...v5.1.0) (2026-12-06)
+
+
+### Added
+
+* make the message and transport contexts covariant ([#8](https://github.com/JorgeCostaMacia/bus-dotnet/issues/8)) ([77bf189](https://github.com/JorgeCostaMacia/bus-dotnet/commit/77bf189192f81a3bbbc0f264f8f77de3c8f172a7))
+
 ## [5.0.0](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v4.6.1...v5.0.0) (2026-12-06)
 
 
