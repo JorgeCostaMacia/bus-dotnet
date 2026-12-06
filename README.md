@@ -13,7 +13,7 @@ The transports live in their own repositories and release on their own: [bus-kaf
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**.
 
 ## Packages
 
