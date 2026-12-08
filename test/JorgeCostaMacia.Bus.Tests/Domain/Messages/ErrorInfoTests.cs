@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using JorgeCostaMacia.Bus.Domain.Messages;
 
 namespace JorgeCostaMacia.Bus.Tests.Domain.Messages;
@@ -128,10 +129,10 @@ public sealed class ErrorInfoTests
     [Fact]
     public void Create_ADataValueThatTheWebOptionsCannotWrite_TravelsAsTextAndTheErrorStillSerializes()
     {
-        // Name and name collide in camelCase: the default options write the value, the Web options of the
-        // transports do not. The value must degrade to text, so the parked error still serializes.
+        // Name and the property named "name" collide in camelCase: the default options write the value, the Web
+        // options of the transports do not. The value must degrade to text, so the parked error still serializes.
         InvalidOperationException exception = new InvalidOperationException("boom");
-        exception.Data["payload"] = new CamelCaseCollision { Name = "a", name = "b" };
+        exception.Data["payload"] = new CamelCaseCollision { Name = "a", Alias = "b" };
 
         ErrorInfo error = ErrorInfo.Create(exception);
 
@@ -220,9 +221,8 @@ public sealed class ErrorInfoTests
     {
         public string Name { get; set; } = string.Empty;
 
-#pragma warning disable IDE1006 // the lower-case twin is the point of the test
-        public string name { get; set; } = string.Empty;
-#pragma warning restore IDE1006
+        [JsonPropertyName("name")]
+        public string Alias { get; set; } = string.Empty;
     }
 
     private static Exception Throw(Exception exception)
@@ -238,6 +238,5 @@ public sealed class ErrorInfoTests
     }
 }
 
-#pragma warning disable CA1032 // a test exception needs no standard constructors
-public sealed class GenericFailure<T> : Exception;
-#pragma warning restore CA1032
+// a top-level generic exception, for its type name; internal, so it needs no standard constructors (CA1032).
+internal sealed class GenericFailure<T> : Exception;
