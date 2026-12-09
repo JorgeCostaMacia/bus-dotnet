@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what a consumer of this package has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 4.5.2, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [5.1.1](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v5.1.0...v5.1.1) (2026-12-09)
+
+
+### Fixed
+
+* a failure whose attached data nests too deep, or whose cause chain is longer than 32, now parks; the deep value and the rest of the chain travel as text ([1eb5677](https://github.com/JorgeCostaMacia/bus-dotnet/commit/1eb5677969c2a23a2c8310509494a1f47101a09f))
+
 ## [5.1.0](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v5.0.0...v5.1.0) (2026-12-06)
 
 
