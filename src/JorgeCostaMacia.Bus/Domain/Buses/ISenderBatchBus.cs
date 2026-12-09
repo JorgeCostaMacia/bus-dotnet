@@ -23,8 +23,8 @@ public interface ISenderBatchBus<TMessage> : IBus
 
     /// <summary>
     /// Sends a batch of messages continuing from an inbound delivery: the inbound
-    /// <paramref name="transport"/>'s envelope (conversation, resilience counters) is propagated to
-    /// each. Use this when fanning out from inside a handler.
+    /// <paramref name="transport"/>'s conversation is propagated to each, and the retry count of each starts
+    /// at 0. Use this when fanning out from inside a handler.
     /// </summary>
     /// <typeparam name="T">The concrete message type.</typeparam>
     /// <param name="messages">The messages to send.</param>
