@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what a consumer of this package has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 4.5.2, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [5.1.2](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v5.1.1...v5.1.2) (2026-12-09)
+
+
+### Maintenance
+
+* release 5.1.2 after the test package update ([#18](https://github.com/JorgeCostaMacia/bus-dotnet/issues/18)) ([f135d88](https://github.com/JorgeCostaMacia/bus-dotnet/commit/f135d889b12c1a7dfc33ea4083b9b416eaaa1da4))
+
 ## [5.1.1](https://github.com/JorgeCostaMacia/bus-dotnet/compare/v5.1.0...v5.1.1) (2026-12-09)
 
 
