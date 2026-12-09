@@ -29,7 +29,7 @@ dotnet add package JorgeCostaMacia.Bus
 | `ISenderBus<TMessage>` / `ISenderBatchBus<TMessage>` | `Send` point-to-point — one message, or a batch |
 | `IPublisherBus<TMessage>` / `IPublisherBatchBus<TMessage>` | `Publish` pub/sub — one message, or a batch |
 | `IHandler<TMessage, TContext>` | handle a delivered message (`TContext : IContext`) |
-| `ErrorInfo` / `IErrorMessage` | the failure a transport parks with a failed delivery — the whole exception chain modeled (type, message, source, stack trace, attached data, inner), so any parked failure reads the same |
+| `ErrorInfo` / `IErrorMessage` | the failure a transport parks with a failed delivery — the exception chain modeled (type, message, source, stack trace, attached data, inner; 32 inner errors, then the rest as text), so any parked failure reads the same and always serializes |
 
 Ordering is a non-concern by design: transports partition freely, and each consumer decides how it resolves conflicts. `AggregateOccurredAt`, the instant the event occurred, can serve as the order (the newer occurrence wins); a consumer whose data carries a version of its own can compare that instead.
 

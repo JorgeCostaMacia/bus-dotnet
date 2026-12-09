@@ -26,6 +26,22 @@ Models a failure so that a transport can always park it as JSON, and so that too
 
 - GIVEN an exception whose `Data` has a key whose `ToString()` is null and the value `x`, WHEN `ErrorInfo.Create` runs, THEN it does not throw and `Data[""]` is `x`
 
+### Requirement: The parked error stays within the JSON depth
+
+`ErrorInfo.Create` SHALL give an `ErrorInfo` that serializes within the 64 levels of JSON of System.Text.Json, also inside the error message of a transport and one more level. It SHALL model the first 32 inner errors one by one; the 32nd holds the rest of the chain as the text of `Exception.ToString()` in its `Message`. A data value that would pass the depth at its place in the error SHALL be captured as its text.
+
+#### Scenario: A data value at the deepest depth
+
+- GIVEN an exception whose `Data["deep"]` nests 60 levels of arrays, WHEN `ErrorInfo.Create` runs, THEN `Data["deep"]` is its JSON and the error serializes two levels deep in an object
+
+#### Scenario: A data value one level deeper
+
+- GIVEN an exception whose `Data["deep"]` nests 61 levels of arrays, WHEN `ErrorInfo.Create` runs, THEN `Data["deep"]` is its text and the error serializes two levels deep in an object
+
+#### Scenario: A long cause chain
+
+- GIVEN an exception with 71 exceptions in its cause chain, WHEN `ErrorInfo.Create` runs, THEN 32 inner errors are modeled, the message of the last one contains the message of the deepest exception, and the error serializes two levels deep in an object
+
 ### Requirement: The type name has no assembly details
 
 `ErrorInfo.Type` SHALL be the full type name as `Type.ToString()` gives it: for a generic exception, its arguments without assembly, version or key, so the same exception has the same name on every runtime version.
