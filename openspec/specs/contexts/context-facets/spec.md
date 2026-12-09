@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets the context facets that carry the two real objects of a delivery, the message and the transport, flow as their more general shapes, so code shared across messages or transports can type against them.
+Lets the context facets that carry the real objects of a delivery, the message, the transport and the failure, flow as their more general shapes, so code shared across messages or transports can type against them.
 
 ## Requirements
 
@@ -25,3 +25,11 @@ Lets the context facets that carry the two real objects of a delivery, the messa
 #### Scenario: A concrete transport as the general transport
 
 - GIVEN a context that implements `ITransportContext<KafkaLikeTransport>`, where `KafkaLikeTransport` implements `ITransport`, WHEN it is assigned to an `ITransportContext<ITransport>`, THEN it compiles and its `Transport` is the same object
+
+### Requirement: The error facet is covariant
+
+`IErrorContext<TError>` SHALL be covariant in `TError`, so a context closed over a specific failure is also a context of `Exception`.
+
+#### Scenario: A specific failure as the general exception
+
+- GIVEN a context that implements `IErrorContext<InvalidOperationException>`, WHEN it is assigned to an `IErrorContext<Exception>`, THEN it compiles and its `Error` is the same exception

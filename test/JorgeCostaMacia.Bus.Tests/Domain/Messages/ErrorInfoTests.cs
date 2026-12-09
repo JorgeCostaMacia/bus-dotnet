@@ -206,6 +206,120 @@ public sealed class ErrorInfoTests
         Assert.Equal("A-1", Json(roundTripped.Data["order"]).GetProperty("number").GetString());
     }
 
+    // the deepest data value that the error itself can hold: 64 levels of JSON, less two of the transport, one of the
+    // error and one of its Data.
+    private const int DeepestValue = 60;
+
+    // the inner errors that ErrorInfo models one by one before the rest of the chain becomes text.
+    private const int MaxInnerErrors = 32;
+
+    [Fact]
+    public void Create_ADataValueAtTheDeepestDepth_KeepsItsJsonAndTheParkedErrorSerializes()
+    {
+        InvalidOperationException exception = new InvalidOperationException("boom");
+        exception.Data["deep"] = Nested(DeepestValue);
+
+        ErrorInfo error = ErrorInfo.Create(exception);
+
+        Json(error.Data["deep"]);
+        Assert.Contains("\"boom\"", Parked(error), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Create_ADataValueOneLevelDeeper_TravelsAsTextAndTheParkedErrorSerializes()
+    {
+        InvalidOperationException exception = new InvalidOperationException("boom");
+        exception.Data["deep"] = Nested(DeepestValue + 1);
+
+        ErrorInfo error = ErrorInfo.Create(exception);
+
+        Assert.IsType<string>(error.Data["deep"]);
+        Assert.Contains("\"boom\"", Parked(error), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Create_ADeepDataValueOnAnInnerError_CountsTheLevelsOfTheErrorsAbove()
+    {
+        // the inner error is one level deeper than its outer error, so it holds one level less of data.
+        InvalidOperationException inner = new InvalidOperationException("inner");
+        inner.Data["deep"] = Nested(DeepestValue);
+        InvalidOperationException outer = new InvalidOperationException("outer", inner);
+
+        ErrorInfo error = ErrorInfo.Create(outer);
+
+        Assert.IsType<string>(error.InnerError?.Data["deep"]);
+        Assert.Contains("\"inner\"", Parked(error), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Create_AChainLongerThanTheLimit_EndsWithTheRestAsTextAndTheParkedErrorSerializes()
+    {
+        Exception chain = new FormatException("deepest");
+
+        for (int i = 0; i < 70; i++)
+        {
+            chain = new InvalidOperationException($"level {69 - i}", chain);
+        }
+
+        ErrorInfo error = ErrorInfo.Create(chain);
+
+        ErrorInfo last = error;
+        int modeled = 0;
+
+        while (last.InnerError is not null)
+        {
+            last = last.InnerError;
+            modeled++;
+        }
+
+        Assert.Equal(MaxInnerErrors, modeled);
+        Assert.Contains("deepest", last.Message, StringComparison.Ordinal);
+        Assert.Contains("\"level 0\"", Parked(error), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Create_AChainAtTheLimit_ModelsEveryError()
+    {
+        Exception chain = new FormatException("deepest");
+
+        for (int i = 0; i < MaxInnerErrors; i++)
+        {
+            chain = new InvalidOperationException("level", chain);
+        }
+
+        ErrorInfo last = ErrorInfo.Create(chain);
+
+        while (last.InnerError is not null)
+        {
+            last = last.InnerError;
+        }
+
+        Assert.Equal("System.FormatException", last.Type);
+        Assert.Equal("deepest", last.Message);
+    }
+
+    // the error as a transport parks it: inside its error message, with the one spare level on top, and the Web options.
+    private static string Parked(ErrorInfo error)
+        => JsonSerializer.Serialize(
+            new Dictionary<string, object>
+            {
+                ["spare"] = new Dictionary<string, object> { ["error"] = error }
+            },
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+    // arrays nested depth levels deep, with a number in the deepest one.
+    private static object Nested(int depth)
+    {
+        object value = new int[] { 1 };
+
+        for (int i = 1; i < depth; i++)
+        {
+            value = new object[] { value };
+        }
+
+        return value;
+    }
+
     private static JsonElement Json(object? value) => Assert.IsType<JsonElement>(value);
 
     private sealed class NestedFailure : Exception;

@@ -1,8 +1,8 @@
 namespace JorgeCostaMacia.Bus.Domain.Contexts;
 
 /// <summary>
-/// Envelope facet surfacing the host that produced the message — machine, process, assembly, runtime
-/// and bus version — read from the transport header without deserializing the body. Stamped by the
+/// Envelope facet surfacing the host that produced the message — machine, assembly and its version, runtime,
+/// bus version and operating system — read from the transport header without deserializing the body. Stamped by the
 /// outbound gate on every produce, so a normal message carries its sender's host and a parked
 /// failure carries the host of the consumer that failed.
 /// </summary>
